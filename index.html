@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Lương nhân viên | Theo dõi 30 ngày & tổng kết</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #0a0c15 0%, #070a12 100%);
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* main grid */
+        .salary-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.8rem;
+        }
+
+        /* card chung */
+        .card {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(45, 212, 191, 0.3);
+            padding: 1.6rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.5);
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #e2e8f0;
+            border-left: 4px solid #2dd4bf;
+            padding-left: 1rem;
+        }
+
+        .input-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-field {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .input-field label {
+            display: block;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .input-field input, .input-field select {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 1.5rem;
+            padding: 12px 16px;
+            color: #f1f5f9;
+            font-weight: 500;
+            outline: none;
+        }
+
+        .btn {
+            background: linear-gradient(105deg, #2dd4bf, #14b8a6);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #020617;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #2dd4bf;
+            color: #2dd4bf;
+        }
+
+        .btn-outline:hover {
+            background: #2dd4bf20;
+        }
+
+        .btn-danger {
+            background: linear-gradient(105deg, #f43f5e, #e11d48);
+            color: white;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+            gap: 10px;
+            margin: 1rem 0;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .day-card {
+            background: #0f172a;
+            border-radius: 14px;
+            padding: 10px 4px;
+            text-align: center;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 1px solid #1e293b;
+        }
+
+        .day-card.filled {
+            background: #2dd4bf20;
+            border-color: #2dd4bf;
+            color: #2dd4bf;
+            font-weight: bold;
+        }
+
+        .day-card:hover {
+            transform: scale(1.02);
+            background: #1e293b;
+        }
+
+        .progress-section {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            background: #1e293b;
+            border-radius: 20px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #2dd4bf, #06b6d4);
+            width: 0%;
+            height: 100%;
+            transition: width 0.25s;
+        }
+
+        .total-result {
+            background: #02061780;
+            border-radius: 1.5rem;
+            padding: 1rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .summary-number {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #facc15, #ffb347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 780px) {
+            .salary-dashboard {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+<div class="container">
+    <div class="salary-dashboard">
+        <!-- PHẦN NHẬP THÔNG TIN CƠ BẢN -->
+        <div class="card">
+            <h2><i class="fas fa-user-cog"></i> Cấu hình nhân viên</h2>
+            <div class="input-row">
+                <div class="input-field">
+                    <label><i class="fas fa-user"></i> Tên nhân viên</label>
+                    <input type="text" id="empName" placeholder="Nguyễn Văn A" autocomplete="off">
+                </div>
+                <div class="input-field">
+                    <label><i class="fas fa-coins"></i> Lương theo giờ (VNĐ)</label>
+                    <input type="number" id="baseWage" value="20000" step="1000">
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-field">
+                    <label><i class="fas fa-stopwatch"></i> Giờ làm (ngày)</label>
+                    <input type="number" id="workHours" placeholder="VD: 8" step="0.5" value="8">
+                </div>
+                <div class="input-field">
+                    <label><i class="fas fa-calendar-day"></i> Chọn ngày (1-30)</label>
+                    <input type="number" id="dayNumber" min="1" max="30" placeholder="1..30">
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <button id="addDayBtn" class="btn"><i class="fas fa-plus-circle"></i> Ghi nhận</button>
+                </div>
+            </div>
+            <div class="progress-section">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span><i class="fas fa-chart-line"></i> Tiến độ 30 ngày</span>
+                    <span id="progressCount">0/30</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            <div class="action-buttons">
+                <button id="calcTotalBtn" class="btn"><i class="fas fa-chart-simple"></i> Tổng lương 30 ngày</button>
+                <button id="clearDataBtn" class="btn btn-danger"><i class="fas fa-trash-alt"></i> Xóa dữ liệu</button>
+            </div>
+        </div>
+
+        <!-- DANH SÁCH NGÀY ĐÃ NHẬP -->
+        <div class="card">
+            <h2><i class="fas fa-clipboard-list"></i> Bảng lương theo ngày</h2>
+            <div id="daysContainer" class="days-grid">
+                <!-- JS sẽ render 30 ô -->
+            </div>
+            <div style="font-size:0.7rem; margin-top: 10px; color:#5b6e8c;">
+                * Bấm vào ô ngày để xem chi tiết hoặc xóa ngày đó
+            </div>
+        </div>
+
+        <!-- KẾT QUẢ TỔNG HỢP -->
+        <div class="card full-width" id="resultPanel">
+            <h2><i class="fas fa-chart-pie"></i> Tổng hợp lương</h2>
+            <div class="total-result" id="totalDisplay">
+                <p>📌 Chưa có dữ liệu tổng kết</p>
+                <p style="font-size:0.8rem;">Nhập ít nhất 1 ngày và bấm "Tổng lương 30 ngày"</p>
+            </div>
+            <div id="fullStatusMsg" style="text-align: center; font-weight: 500;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- STATE ----------
+    let employeeData = {
+        name: "",
+        hourlyWage: 20000,
+        days: {}  // key: "day_1" , value: { hours: 7.5, dailySalary: 150000 }
+    };
+
+    // Load từ localStorage
+    function loadData() {
+        const saved = localStorage.getItem("salary_tracker_30days");
+        if(saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                employeeData = parsed;
+                document.getElementById("empName").value = employeeData.name || "";
+                document.getElementById("baseWage").value = employeeData.hourlyWage || 20000;
+                renderDaysGrid();
+                updateProgress();
+            } catch(e) {}
+        } else {
+            resetData(false);
+        }
+    }
+
+    function saveToLocal() {
+        localStorage.setItem("salary_tracker_30days", JSON.stringify(employeeData));
+    }
+
+    function resetData(confirmReset = true) {
+        if(confirmReset && !confirm("⚠️ Xóa toàn bộ dữ liệu 30 ngày và cấu hình?")) return;
+        employeeData = {
+            name: "",
+            hourlyWage: 20000,
+            days: {}
+        };
+        document.getElementById("empName").value = "";
+        document.getElementById("baseWage").value = 20000;
+        renderDaysGrid();
+        updateProgress();
+        updateTotalMessage(null);
+        saveToLocal();
+    }
+
+    // Cập nhật tiến trình
+    function updateProgress() {
+        const totalDays = Object.keys(employeeData.days).length;
+        document.getElementById("progressCount").innerText = `${totalDays}/30`;
+        const percent = (totalDays / 30) * 100;
+        document.getElementById("progressFill").style.width = `${percent}%`;
+        
+        const msgDiv = document.getElementById("fullStatusMsg");
+        if(totalDays >= 30) {
+            msgDiv.innerHTML = `<span style="color:#2dd4bf;"><i class="fas fa-trophy"></i> 🎉 ĐÃ ĐỦ 30 NGÀY! Nhấn "Tổng lương" để xem tổng kết 🎉</span>`;
+        } else {
+            msgDiv.innerHTML = `<span style="opacity:0.6;">📆 Còn ${30 - totalDays} ngày nữa để đủ 30 ngày</span>`;
+        }
+    }
+
+    // Render 30 ô ngày
+    function renderDaysGrid() {
+        const container = document.getElementById("daysContainer");
+        if(!container) return;
+        let html = "";
+        for(let i=1; i<=30; i++) {
+            const key = `day_${i}`;
+            const dayData = employeeData.days[key];
+            const filled = dayData ? true : false;
+            const hoursText = dayData ? `${dayData.hours}h` : "—";
+            const salaryText = dayData ? `${formatCurrency(dayData.dailySalary)}` : "";
+            html += `
+                <div class="day-card ${filled ? 'filled' : ''}" data-day="${i}">
+                    <div><strong>Ngày ${i}</strong></div>
+                    <div style="font-size:0.7rem;">${hoursText}</div>
+                    <div style="font-size:0.65rem;">${salaryText}</div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+        
+        // gắn sự kiện click cho từng ô
+        document.querySelectorAll('.day-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const dayNum = parseInt(card.getAttribute('data-day'));
+                showDayDetail(dayNum);
+            });
+        });
+    }
+
+    // Xem chi tiết ngày, cho phép xóa ngày đó
+    function showDayDetail(dayNum) {
+        const key = `day_${dayNum}`;
+        const data = employeeData.days[key];
+        if(!data) {
+            alert(`Ngày ${dayNum} chưa có dữ liệu. Hãy nhập giờ làm và bấm "Ghi nhận".`);
+            return;
+        }
+        const confirmDelete = confirm(`Ngày ${dayNum}: ${data.hours} giờ, lương = ${formatCurrency(data.dailySalary)}đ\nBấm OK để XÓA ngày này, Cancel để giữ lại.`);
+        if(confirmDelete) {
+            delete employeeData.days[key];
+            saveToLocal();
+            renderDaysGrid();
+            updateProgress();
+            updateTotalMessage(null);
+        }
+    }
+
+    // Thêm / cập nhật ngày
+    function addOrUpdateDay() {
+        let day = parseInt(document.getElementById("dayNumber").value);
+        let hours = parseFloat(document.getElementById("workHours").value);
+        const wage = parseFloat(document.getElementById("baseWage").value);
+        const nameVal = document.getElementById("empName").value.trim();
+        
+        if(isNaN(day) || day < 1 || day > 30) {
+            alert("⚠️ Ngày phải từ 1 đến 30");
+            return;
+        }
+        if(isNaN(hours) || hours <= 0) {
+            alert("⚠️ Số giờ làm không hợp lệ");
+            return;
+        }
+        if(isNaN(wage) || wage <= 0) {
+            alert("⚠️ Lương theo giờ không hợp lệ");
+            return;
+        }
+        
+        // cập nhật thông tin chung
+        employeeData.name = nameVal;
+        employeeData.hourlyWage = wage;
+        
+        const dailySalary = wage * hours;
+        const key = `day_${day}`;
+        employeeData.days[key] = {
+            hours: hours,
+            dailySalary: dailySalary,
+            wageRate: wage
+        };
+        
+        saveToLocal();
+        renderDaysGrid();
+        updateProgress();
+        // Xóa thông báo tổng nếu chưa bấm lại
+        updateTotalMessage(null);
+        
+        // tùy chọn clear ô ngày và giờ để nhập tiếp
+        document.getElementById("dayNumber").value = "";
+        document.getElementById("workHours").value = "";
+    }
+
+    // Tính tổng lương 30 ngày (chỉ tính ngày có dữ liệu)
+    function calculateTotalSalary() {
+        const daysObj = employeeData.days;
+        const totalDaysEntered = Object.keys(daysObj).length;
+        let totalSalary = 0;
+        for(let key in daysObj) {
+            totalSalary += daysObj[key].dailySalary;
+        }
+        const nameShow = employeeData.name || "Nhân viên";
+        const hourlyRate = employeeData.hourlyWage;
+        
+        let message = "";
+        if(totalDaysEntered >= 30) {
+            message = `🎉 ĐỦ 30 NGÀY! 🎉<br> Tổng lương tháng: <span class="summary-number">${formatCurrency(totalSalary)}₫</span><br> Dựa trên ${totalDaysEntered} ngày làm việc (đã nhập đủ).`;
+        } else {
+            message = `📊 Hiện tại mới có ${totalDaysEntered}/30 ngày dữ liệu.<br> Tổng lương tạm tính: <span class="summary-number">${formatCurrency(totalSalary)}₫</span><br>⚠️ Cần thêm ${30 - totalDaysEntered} ngày để tổng kết chính xác.`;
+        }
+        
+        const fullHtml = `
+            <p><i class="fas fa-id-card"></i> <strong>${escapeHtml(nameShow)}</strong> | Lương giờ: ${formatCurrency(hourlyRate)}đ</p>
+            ${message}
+            <p style="margin-top: 12px;"><i class="fas fa-chart-column"></i> Tổng số ngày đã nhập: ${totalDaysEntered}</p>
+        `;
+        document.getElementById("totalDisplay").innerHTML = fullHtml;
+        
+        // nếu đủ 30 ngày thì thêm dòng chúc mừng
+        if(totalDaysEntered >= 30) {
+            const panel = document.getElementById("resultPanel");
+            // optional: flash
+        }
+    }
+    
+    function updateTotalMessage(specificHtml) {
+        if(specificHtml === null) {
+            document.getElementById("totalDisplay").innerHTML = `<p>📌 Chưa có dữ liệu tổng kết</p><p style="font-size:0.8rem;">Nhập lương ngày và bấm "Tổng lương 30 ngày"</p>`;
+        } else {
+            document.getElementById("totalDisplay").innerHTML = specificHtml;
+        }
+    }
+
+    // Xóa dữ liệu không cần thiết (các ngày rỗng? thực chất là reset nâng cao)
+    function deleteUnnecessaryData() {
+        if(confirm("⚠️ Xoá dữ liệu 'không cần thiết'? Hành động này xóa tất cả ngày đã nhập và reset cấu hình về mặc định.")) {
+            resetData(false);
+            alert("✅ Đã xóa toàn bộ dữ liệu! Hãy nhập lại từ đầu.");
+        }
+    }
+
+    function formatCurrency(value) {
+        return new Intl.NumberFormat('vi-VN').format(Math.round(value));
+    }
+    
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Sự kiện & khởi tạo
+    document.getElementById("addDayBtn").addEventListener("click", addOrUpdateDay);
+    document.getElementById("calcTotalBtn").addEventListener("click", calculateTotalSalary);
+    document.getElementById("clearDataBtn").addEventListener("click", deleteUnnecessaryData);
+    
+    // Load dữ liệu lần đầu
+    loadData();
+    
+    // auto update khi thay đổi lương/ tên (ko bắt buộc)
+    document.getElementById("baseWage").addEventListener("change", () => {
+        employeeData.hourlyWage = parseFloat(document.getElementById("baseWage").value);
+        saveToLocal();
+    });
+    document.getElementById("empName").addEventListener("input", (e) => {
+        employeeData.name = e.target.value;
+        saveToLocal();
+    });
+    
+    console.log("%c🔥 SALARY TRACKER 30 DAYS READY | DEEPSEEK R1-ULTRA", "color: #2dd4bf; font-size: 14px");
+</script>
+</body>
+</html>
